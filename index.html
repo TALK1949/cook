@@ -1,38 +1,199 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#121212" id="themeColorMeta">
     <title>壓力鍋預約神器</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
-        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 1.2rem; }
-        button { width: 100%; padding: 15px; background: #ff4757; color: white; border: none; border-radius: 5px; font-size: 1.2rem; cursor: pointer; }
-        #result { margin-top: 20px; padding: 15px; background: #e1f5fe; border-radius: 5px; font-weight: bold; color: #0277bd; line-height: 1.6; }
+        :root {
+            /* 預設為護眼夜間模式 */
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #9e9e9e;
+            --input-bg: #2c2c2c;
+            --input-border: #3d3d3d;
+            --accent-color: #ff5252;
+            --accent-hover: #ff3838;
+            --result-bg: #1a2634;
+            --result-text: #81d4fa;
+            --highlight-text: #ff8a80;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            color-scheme: dark;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f4f4f6;
+            --card-bg: #ffffff;
+            --text-main: #222222;
+            --text-muted: #666666;
+            --input-bg: #f9f9fb;
+            --input-border: #dddddd;
+            --accent-color: #ff4757;
+            --accent-hover: #e84118;
+            --result-bg: #e1f5fe;
+            --result-text: #0277bd;
+            --highlight-text: #d32f2f;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            color-scheme: light;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+            margin: 0;
+            padding: 16px;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            padding: 24px 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .theme-btn {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            border-radius: 20px;
+        }
+
+        input[type="time"] {
+            width: 100%;
+            height: 56px;
+            padding: 0 16px;
+            margin: 8px 0;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+            appearance: none;
+        }
+
+        input[type="time"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .hint {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 8px 0 18px 0;
+        }
+
+        .calc-btn {
+            width: 100%;
+            height: 52px;
+            background: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.98);
+            background: var(--accent-hover);
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 18px 16px;
+            background: var(--result-bg);
+            border-radius: 12px;
+            color: var(--result-text);
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .now-time {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .target-display {
+            display: block;
+            margin-top: 6px;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--highlight-text);
+            letter-spacing: 0.5px;
+        }
     </style>
 </head>
 <body>
     <div class="card">
-        <h3>我想在幾點吃飯？</h3>
-        <input type="time" id="targetTime" value="08:00">
-        <p style="font-size: 0.8rem; color: #666;">* 如果設定時間早於現在，則視為明天</p>
-        <button onclick="calculate()">計算預約數字</button>
+        <div class="header">
+            <h3>我想在幾點吃飯？</h3>
+            <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">☀️ 日間</button>
+        </div>
+
+        <input type="time" id="targetTime" value="12:00" onchange="calculate()">
+        <p class="hint">* 如果設定時間早於現在，則自動視為明天</p>
+        
+        <button class="calc-btn" onclick="calculate()">重新計算預約數字</button>
+        
         <div id="result" style="display:none;"></div>
     </div>
 
     <script>
+        function pad(num) {
+            return String(num).padStart(2, '0');
+        }
+
         function calculate() {
             const now = new Date();
             const targetStr = document.getElementById('targetTime').value;
-            const [tHour, tMin] = targetStr.split(':');
+            if (!targetStr) return;
+
+            const [tHour, tMin] = targetStr.split(':').map(Number);
             
             let targetDate = new Date();
             targetDate.setHours(tHour, tMin, 0, 0);
 
             // 如果目標時間已過，設定為明天
+            let isTomorrow = false;
             if (targetDate <= now) {
                 targetDate.setDate(targetDate.getDate() + 1);
+                isTomorrow = true;
             }
 
             const diffMs = targetDate - now;
@@ -40,12 +201,41 @@
             const hours = Math.floor(diffMinTotal / 60);
             const mins = diffMinTotal % 60;
 
+            const dayLabel = isTomorrow ? '明天' : '今天';
             const resDiv = document.getElementById('result');
             resDiv.style.display = 'block';
-            resDiv.innerHTML = `現在時間：${now.getHours()}時${now.getMinutes()}分<br>` +
-                               `壓力鍋應該設定為：<br>` +
-                               `<span style="font-size:1.8rem; color:#d32f2f;">あと ${hours} 時間 ${mins} 分</span>`;
+            resDiv.innerHTML = `
+                <div class="now-time">現在時間：${pad(now.getHours())}:${pad(now.getMinutes())}（預約${dayLabel} ${targetStr}）</div>
+                <div style="margin-top: 4px; font-weight: 600;">壓力鍋應該設定為：</div>
+                <span class="target-display">あと ${hours} 時間 ${mins} 分</span>
+            `;
         }
+
+        function applyTheme(theme) {
+            const btn = document.getElementById('themeToggle');
+            const meta = document.getElementById('themeColorMeta');
+            if (theme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                btn.textContent = '🌙 夜間';
+                meta.setAttribute('content', '#f4f4f6');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                btn.textContent = '☀️ 日間';
+                meta.setAttribute('content', '#121212');
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', next);
+            applyTheme(next);
+        }
+
+        // 初始化主題與首次計算
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        applyTheme(savedTheme);
+        calculate();
     </script>
 </body>
 </html>

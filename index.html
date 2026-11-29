@@ -7,7 +7,6 @@
     <title>壓力鍋預約神器</title>
     <style>
         :root {
-            /* 預設為護眼夜間模式 */
             --bg-color: #121212;
             --card-bg: #1e1e1e;
             --text-main: #e0e0e0;
@@ -88,13 +87,20 @@
             color: var(--text-main);
             border: 1px solid var(--input-border);
             border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .time-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 8px 0;
         }
 
         input[type="time"] {
-            width: 100%;
+            flex: 1;
             height: 56px;
             padding: 0 16px;
-            margin: 8px 0;
             background: var(--input-bg);
             color: var(--text-main);
             border: 1px solid var(--input-border);
@@ -108,6 +114,23 @@
         input[type="time"]:focus {
             outline: none;
             border-color: var(--accent-color);
+        }
+
+        .reset-btn {
+            height: 56px;
+            padding: 0 14px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .reset-btn:active {
+            opacity: 0.7;
         }
 
         .hint {
@@ -166,30 +189,37 @@
             <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">☀️ 日間</button>
         </div>
 
-        <input type="time" id="targetTime" value="12:00" onchange="calculate()">
-        <p class="hint">* 如果設定時間早於現在，則自動視為明天</p>
+        <div class="time-row">
+            <input type="time" id="targetTime" value="08:00" onchange="calculate()">
+            <button class="reset-btn" onclick="resetDefault()">預設 08:00</button>
+        </div>
+        <p class="hint">* 預設早上 08:00；若時間早於現在則自動視為明天</p>
         
-        <button class="calc-btn" onclick="calculate()">重新計算預約數字</button>
+        <button class="calc-btn" onclick="calculate()">刷新現在時間</button>
         
         <div id="result" style="display:none;"></div>
     </div>
 
     <script>
+        const DEFAULT_TIME = '08:00';
+
         function pad(num) {
             return String(num).padStart(2, '0');
         }
 
+        function resetDefault() {
+            document.getElementById('targetTime').value = DEFAULT_TIME;
+            calculate();
+        }
+
         function calculate() {
             const now = new Date();
-            const targetStr = document.getElementById('targetTime').value;
-            if (!targetStr) return;
-
+            const targetStr = document.getElementById('targetTime').value || DEFAULT_TIME;
             const [tHour, tMin] = targetStr.split(':').map(Number);
             
             let targetDate = new Date();
             targetDate.setHours(tHour, tMin, 0, 0);
 
-            // 如果目標時間已過，設定為明天
             let isTomorrow = false;
             if (targetDate <= now) {
                 targetDate.setDate(targetDate.getDate() + 1);
@@ -232,7 +262,11 @@
             applyTheme(next);
         }
 
-        // 初始化主題與首次計算
+        // 切回網頁或解鎖手機時自動刷新時間
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) calculate();
+        });
+
         const savedTheme = localStorage.getItem('theme') || 'dark';
         applyTheme(savedTheme);
         calculate();

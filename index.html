@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>壓力鍋預約神器</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 1.2rem; }
+        button { width: 100%; padding: 15px; background: #ff4757; color: white; border: none; border-radius: 5px; font-size: 1.2rem; cursor: pointer; }
+        #result { margin-top: 20px; padding: 15px; background: #e1f5fe; border-radius: 5px; font-weight: bold; color: #0277bd; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3>我想在幾點吃飯？</h3>
+        <input type="time" id="targetTime" value="08:00">
+        <p style="font-size: 0.8rem; color: #666;">* 如果設定時間早於現在，則視為明天</p>
+        <button onclick="calculate()">計算預約數字</button>
+        <div id="result" style="display:none;"></div>
+    </div>
+
+    <script>
+        function calculate() {
+            const now = new Date();
+            const targetStr = document.getElementById('targetTime').value;
+            const [tHour, tMin] = targetStr.split(':');
+            
+            let targetDate = new Date();
+            targetDate.setHours(tHour, tMin, 0, 0);
+
+            // 如果目標時間已過，設定為明天
+            if (targetDate <= now) {
+                targetDate.setDate(targetDate.getDate() + 1);
+            }
+
+            const diffMs = targetDate - now;
+            const diffMinTotal = Math.floor(diffMs / (1000 * 60));
+            const hours = Math.floor(diffMinTotal / 60);
+            const mins = diffMinTotal % 60;
+
+            const resDiv = document.getElementById('result');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `現在時間：${now.getHours()}時${now.getMinutes()}分<br>` +
+                               `壓力鍋應該設定為：<br>` +
+                               `<span style="font-size:1.8rem; color:#d32f2f;">あと ${hours} 時間 ${mins} 分</span>`;
+        }
+    </script>
+</body>
+</html>
